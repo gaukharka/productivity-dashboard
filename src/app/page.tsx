@@ -1,14 +1,29 @@
 'use client'
 import { supabase } from '@/lib/supabaseClient'
 import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
 
 function DashboardPage() {
 
   const router = useRouter();
+  const [session, setSession] = useState<any>(null)
 
   const clickLogout = async () => { 
           await supabase.auth.signOut()
           router.push('/login')}
+
+  useEffect(() => {
+    const currentSession = supabase.auth.getSession()
+
+    currentSession.then(({ data }) => {
+      console.log('data: ', data)
+      if (!data.session) router.push('/login')
+      else setSession(data.session)
+    })
+  }, [router])
+
+
+  if (!session) return <p>Loading...</p>
 
     return (
         <div>
